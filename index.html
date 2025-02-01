@@ -68,20 +68,15 @@
           <form id="actionForm">
             <select name="actionType" required>
               <option value="">Select action type...</option>
-              <option value="transport">Sustainable Transport</option>
-              <option value="energy">Energy Saving</option>
-              <option value="food">Sustainable Food</option>
-              <option value="waste">Waste Reduction</option>
-              <option value="water">Water Conservation</option>
             </select>
-            <input type="number" name="amount" placeholder="Amount" required>
+            <input type="number" name="amount" step="0.1" required>
             <select name="unit" required>
-              <option value="">Select unit...</option>
               <option value="km">Kilometers</option>
               <option value="kwh">Kilowatt Hours</option>
               <option value="kg">Kilograms</option>
               <option value="L">Liters</option>
             </select>
+            <p id="actionHelpText" class="help-text" style="display: none;"></p>
             <button type="submit">Log Action</button>
           </form>
         </div>
