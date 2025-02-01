@@ -1,38 +1,52 @@
-const actions = [
-  {
-    title: 'Switch to LED Bulbs',
-    description: 'Replace your old bulbs with LED alternatives to save energy and reduce costs.',
-    impact: '120 kg CO2/year',
-    difficulty: 'Easy'
-  },
-  {
-    title: 'Start Composting',
-    description: 'Reduce waste and create nutrient-rich soil by composting food scraps.',
-    impact: '90 kg CO2/year',
-    difficulty: 'Medium'
-  },
-  {
-    title: 'Use Public Transport',
-    description: 'Take public transport instead of driving to reduce emissions.',
-    impact: '2,400 kg CO2/year',
-    difficulty: 'Medium'
-  }
-];
+const room = new WebsimSocket();
 
 export function setupActions() {
-  const container = document.querySelector('.action-cards');
+  const form = document.getElementById('actionForm');
+  form.addEventListener('submit', handleActionSubmit);
   
-  actions.forEach(action => {
-    const card = document.createElement('div');
-    card.className = 'action-card';
-    card.innerHTML = `
-      <h3>${action.title}</h3>
-      <p>${action.description}</p>
-      <div class="action-meta">
-        <span>Impact: ${action.impact}</span>
-        <span>Difficulty: ${action.difficulty}</span>
+  // Subscribe to action updates
+  room.collection('action').subscribe(updateActionList);
+}
+
+async function handleActionSubmit(e) {
+  e.preventDefault();
+  
+  const formData = new FormData(e.target);
+  const action = {
+    type: formData.get('actionType'),
+    amount: parseFloat(formData.get('amount')),
+    unit: formData.get('unit'),
+    timestamp: new Date().toISOString()
+  };
+
+  try {
+    await room.collection('action').create(action);
+    e.target.reset();
+  } catch (error) {
+    console.error('Error logging action:', error);
+  }
+}
+
+function updateActionList(actions) {
+  const actionList = document.getElementById('actionList');
+  actionList.innerHTML = '';
+
+  const userActions = actions
+    .filter(action => action.username === room.party.client.username)
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+  userActions.forEach(action => {
+    const item = document.createElement('div');
+    item.className = 'action-item';
+    item.innerHTML = `
+      <div class="action-type">${action.type}</div>
+      <div class="action-details">
+        ${action.amount} ${action.unit}
+      </div>
+      <div class="action-time">
+        ${new Date(action.timestamp).toLocaleDateString()}
       </div>
     `;
-    container.appendChild(card);
+    actionList.appendChild(item);
   });
 }
